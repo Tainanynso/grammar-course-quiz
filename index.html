@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>《核心文法攻略》內部員工訓練測驗</title>
+<style>
+  :root{
+    --ink:#1B2A4A;
+    --ink-2:#2E3F63;
+    --paper:#F7F5F0;
+    --paper-2:#FFFFFF;
+    --mark:#C9962B;
+    --mark-2:#E4B15A;
+    --correct:#2F6F4E;
+    --wrong:#B5443A;
+    --line: rgba(27,42,74,0.14);
+    --radius: 4px;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", -apple-system, sans-serif;
+    line-height:1.6;
+  }
+
+  .paper-texture{
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px);
+    background-size: 100% 2.15em;
+    background-attachment: local;
+  }
+
+  header.hero{
+    background: var(--ink);
+    color:#F1EEE4;
+    padding: 3.2rem 1.5rem 2.6rem;
+    position: relative;
+    overflow:hidden;
+  }
+  header.hero::after{
+    content:"";
+    position:absolute;
+    right:-40px; top:-40px;
+    width:220px; height:220px;
+    border:2px solid rgba(228,177,90,0.35);
+    border-radius:50%;
+  }
+  header.hero::before{
+    content:"";
+    position:absolute;
+    left:-60px; bottom:-80px;
+    width:260px; height:260px;
+    border:2px solid rgba(228,177,90,0.18);
+    border-radius:50%;
+  }
+  .hero-inner{ max-width:760px; margin:0 auto; position:relative; z-index:1; }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:0.5rem;
+    font-size:0.78rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color: var(--mark-2);
+    border:1px solid rgba(228,177,90,0.5);
+    padding: 0.3rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom:1.1rem;
+  }
+  .eyebrow .dot{ width:6px; height:6px; border-radius:50%; background:var(--mark-2); }
+  h1{
+    font-family: "Noto Serif TC", "Songti TC", serif;
+    font-size: clamp(1.7rem, 4vw, 2.5rem);
+    line-height:1.35;
+    margin: 0 0 0.6rem;
+    font-weight: 700;
+  }
+  .hero p.sub{
+    color:#C7CBDA;
+    font-size:0.98rem;
+    max-width: 46ch;
+    margin:0 0 1.6rem;
+  }
+  .meta-row{
+    display:flex; flex-wrap:wrap; gap:1.4rem;
+    font-size:0.85rem;
+    color:#B8BFD4;
+    border-top:1px solid rgba(255,255,255,0.14);
+    padding-top:1.1rem;
+  }
+  .meta-row b{ color:#F1EEE4; font-weight:600; }
+
+  main{ max-width:760px; margin:0 auto; padding: 2.4rem 1.5rem 4rem; }
+
+  #progress-wrap{
+    display:flex; align-items:center; gap:0.9rem;
+    margin-bottom:2rem;
+  }
+  #progress-track{
+    flex:1; height:6px; background:var(--line); border-radius:99px; overflow:hidden;
+  }
+  #progress-fill{
+    height:100%; width:0%; background: linear-gradient(90deg, var(--mark), var(--mark-2));
+    transition: width 0.35s ease;
+  }
+  #progress-label{ font-size:0.82rem; color:var(--ink-2); white-space:nowrap; font-variant-numeric: tabular-nums; }
+
+  .card{
+    background: var(--paper-2);
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 2rem 1.8rem;
+    box-shadow: 0 1px 0 rgba(27,42,74,0.03);
+  }
+
+  .q-number{
+    font-family:"Noto Serif TC", serif;
+    font-size:0.85rem;
+    color:var(--mark);
+    letter-spacing:0.08em;
+    margin-bottom:0.5rem;
+    display:block;
+  }
+  .q-text{
+    font-size:1.18rem;
+    font-weight:700;
+    margin: 0 0 1.5rem;
+    color:var(--ink);
+  }
+
+  .options{ display:flex; flex-direction:column; gap:0.7rem; }
+  .option{
+    display:flex; align-items:flex-start; gap:0.85rem;
+    text-align:left;
+    width:100%;
+    padding: 0.85rem 1rem;
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper);
+    cursor:pointer;
+    font-size:0.98rem;
+    color:var(--ink);
+    transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+  }
+  .option:hover:not(:disabled){ border-color: var(--mark-2); background:#FBF6EB; }
+  .option:focus-visible{ outline:2px solid var(--mark); outline-offset:2px; }
+  .option .tag{
+    flex:0 0 auto;
+    width:1.7rem; height:1.7rem;
+    border-radius:50%;
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:0.82rem; font-weight:700; color:var(--ink-2);
+  }
+  .option[disabled]{ cursor:default; }
+  .option.correct{ border-color:var(--correct); background:#EEF6F1; }
+  .option.correct .tag{ background:var(--correct); border-color:var(--correct); color:#fff; }
+  .option.wrong{ border-color:var(--wrong); background:#FBEEEC; }
+  .option.wrong .tag{ background:var(--wrong); border-color:var(--wrong); color:#fff; }
+  .option.dim{ opacity:0.55; }
+
+  .feedback{
+    margin-top:1.1rem;
+    padding: 0.85rem 1rem;
+    border-radius: var(--radius);
+    font-size:0.92rem;
+    display:none;
+  }
+  .feedback.show{ display:block; }
+  .feedback.ok{ background:#EEF6F1; color:var(--correct); border:1px solid rgba(47,111,78,0.25); }
+  .feedback.no{ background:#FBEEEC; color:var(--wrong); border:1px solid rgba(181,68,58,0.25); }
+
+  .card-footer{
+    display:flex; justify-content:flex-end; margin-top:1.6rem;
+  }
+  button.next-btn{
+    background:var(--ink);
+    color:#F1EEE4;
+    border:none;
+    padding:0.7rem 1.5rem;
+    border-radius: var(--radius);
+    font-size:0.92rem;
+    font-weight:600;
+    cursor:pointer;
+    letter-spacing:0.02em;
+    transition: background 0.15s ease, opacity 0.15s ease;
+    opacity:0;
+    pointer-events:none;
+  }
+  button.next-btn.ready{ opacity:1; pointer-events:auto; }
+  button.next-btn:hover{ background:var(--ink-2); }
+
+  /* results */
+  .result-card{ text-align:center; padding:2.6rem 1.8rem; }
+  .result-score{
+    font-family:"Noto Serif TC", serif;
+    font-size:3.2rem;
+    font-weight:700;
+    color:var(--ink);
+    margin:0.4rem 0 0.2rem;
+  }
+  .result-score span{ font-size:1.4rem; color:var(--ink-2); font-weight:500; }
+  .result-msg{ color:var(--ink-2); font-size:0.98rem; margin-bottom:1.8rem; }
+  .review-list{ text-align:left; display:flex; flex-direction:column; gap:0.9rem; margin-top:1.6rem; }
+  .review-item{
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:0.9rem 1.1rem; font-size:0.9rem;
+  }
+  .review-item .rq{ font-weight:700; margin-bottom:0.3rem; }
+  .review-item .ra-ok{ color:var(--correct); }
+  .review-item .ra-no{ color:var(--wrong); }
+  .restart-btn{
+    margin-top:2rem;
+    background:transparent;
+    border:1px solid var(--ink);
+    color:var(--ink);
+    padding:0.65rem 1.4rem;
+    border-radius:var(--radius);
+    font-size:0.9rem;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .restart-btn:hover{ background:var(--ink); color:#F1EEE4; }
+
+  footer{
+    text-align:center;
+    font-size:0.78rem;
+    color:var(--ink-2);
+    opacity:0.6;
+    padding: 0 1.5rem 2.5rem;
+  }
+
+  @media (max-width:480px){
+    .card{ padding:1.5rem 1.2rem; }
+    header.hero{ padding: 2.4rem 1.2rem 2rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    * { transition:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <div class="eyebrow"><span class="dot"></span>內部員工訓練 · 新人教育測驗</div>
+    <h1>《核心文法攻略》課程知識測驗</h1>
+    <p class="sub">本測驗共 10 題，涵蓋課程訴求、時數、四大學習階段與師資背景，協助新進顧問熟悉 DM 內容並掌握回應學員提問的正確方式。</p>
+    <div class="meta-row">
+      <div><b>10</b> 題單選</div>
+      <div>每題 <b>3</b> 個選項</div>
+      <div>作答後 <b>即時</b> 顯示解析</div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div id="progress-wrap">
+    <div id="progress-track"><div id="progress-fill"></div></div>
+    <div id="progress-label">1 / 10</div>
+  </div>
+
+  <div id="quiz-area"></div>
+  <div id="result-area" style="display:none;"></div>
+</main>
+
+<footer>《核心文法攻略》內部訓練教材 · 僅供公司內部使用</footer>
+
+<script>
+const QUESTIONS = [
+  {
+    q: "「核心文法攻略」課程主要的核心訴求為何？",
+    options: [
+      "只針對英文單字背誦",
+      "從基礎建立文法邏輯觀念，銜接考試應用",
+      "主要訓練英文口說與發音"
+    ],
+    answer: 1,
+    explain: "課程訴求是從基礎文法邏輯出發，逐步銜接到考試應用。"
+  },
+  {
+    q: "「核心文法攻略」課程總時數為多少？",
+    options: ["8 小時", "12 小時", "16 小時"],
+    answer: 2,
+    explain: "課程總時數為 16 小時。"
+  },
+  {
+    q: "「核心文法攻略」最適合以下哪一類學員？",
+    options: [
+      "已經精通英文文法，只想練習口說的人",
+      "文法零基礎，希望從基本架構開始學習的人",
+      "只需要學習英文單字的人"
+    ],
+    answer: 1,
+    explain: "課程設計面向文法零基礎、希望從基本架構學起的學員。"
+  },
+  {
+    q: "「18單元四大階段」的第一階段名稱為何？",
+    options: ["基礎扎根期", "結構升級期", "高級應用期"],
+    answer: 0,
+    explain: "第一階段為「基礎扎根期」。"
+  },
+  {
+    q: "第二階段「骨肉充實期」的主要學習重點為何？",
+    options: [
+      "只學習英文發音",
+      "修飾語延伸、收服動詞大魔王",
+      "主要練習英文作文"
+    ],
+    answer: 1,
+    explain: "第二階段重點在修飾語延伸與收服動詞大魔王。"
+  },
+  {
+    q: "第三階段「結構升級期」主要希望學員具備哪項能力？",
+    options: [
+      "由單句跨入複句，拆解多益長難句",
+      "大量背誦英文單字",
+      "只練習日常英文會話"
+    ],
+    answer: 0,
+    explain: "第三階段目標是由單句跨入複句，具備拆解多益長難句的能力。"
+  },
+  {
+    q: "第四階段「高級應用期」的學習方向為何？",
+    options: [
+      "重新學習英文字母",
+      "只練習基礎句型",
+      "直攻寫作頂標，提升句子層次"
+    ],
+    answer: 2,
+    explain: "第四階段方向為直攻寫作頂標，提升句子層次。"
+  },
+  {
+    q: "下列哪一項不是 DM 所介紹的六大課程特色？",
+    options: ["專屬顧問", "系統化教學", "海外遊學"],
+    answer: 2,
+    explain: "「海外遊學」並非 DM 所介紹的六大課程特色之一。"
+  },
+  {
+    q: "Paula 老師的師資背景中，下列哪一項正確？",
+    options: [
+      "國立臺灣師範大學碩士",
+      "國立臺灣大學博士",
+      "國立政治大學碩士"
+    ],
+    answer: 0,
+    explain: "Paula 老師為國立臺灣師範大學碩士。"
+  },
+  {
+    q: "若學員表示「我的英文文法是零基礎，這套課程會不會太難？」以下哪個回應最適合？",
+    options: [
+      "「這套課程只適合英文程度很好的人。」",
+      "「完全不用學文法，直接背答案就可以。」",
+      "「課程就是從 0 開始，先建立基礎文法架構，再循序漸進到考試應用。」"
+    ],
+    answer: 2,
+    explain: "應正確傳達課程從零基礎開始、循序漸進的設計，避免誤導學員。"
+  }
+];
+
+let current = 0;
+let score = 0;
+let userAnswers = [];
+
+const quizArea = document.getElementById('quiz-area');
+const resultArea = document.getElementById('result-area');
+const progressFill = document.getElementById('progress-fill');
+const progressLabel = document.getElementById('progress-label');
+const progressWrap = document.getElementById('progress-wrap');
+
+const LETTERS = ['A','B','C'];
+
+function renderQuestion(){
+  const item = QUESTIONS[current];
+  progressFill.style.width = ((current) / QUESTIONS.length * 100) + '%';
+  progressLabel.textContent = (current+1) + ' / ' + QUESTIONS.length;
+
+  quizArea.innerHTML = `
+    <div class="card" role="group" aria-label="第 ${current+1} 題">
+      <span class="q-number">第 ${current+1} 題</span>
+      <p class="q-text">${item.q}</p>
+      <div class="options" id="options"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="card-footer">
+        <button class="next-btn" id="next-btn">${current === QUESTIONS.length-1 ? '查看成績' : '下一題'}</button>
+      </div>
+    </div>
+  `;
+
+  const optionsWrap = document.getElementById('options');
+  item.options.forEach((opt, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'option';
+    btn.innerHTML = `<span class="tag">${LETTERS[idx]}</span><span>${opt}</span>`;
+    btn.addEventListener('click', () => selectAnswer(idx));
+    optionsWrap.appendChild(btn);
+  });
+}
+
+function selectAnswer(idx){
+  const item = QUESTIONS[current];
+  const optionButtons = document.querySelectorAll('.option');
+  const isCorrect = idx === item.answer;
+
+  optionButtons.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === item.answer){ btn.classList.add('correct'); }
+    if(i === idx && !isCorrect){ btn.classList.add('wrong'); }
+    if(i !== idx && i !== item.answer){ btn.classList.add('dim'); }
+  });
+
+  const fb = document.getElementById('feedback');
+  fb.classList.add('show', isCorrect ? 'ok' : 'no');
+  fb.textContent = (isCorrect ? '✓ 答對了！' : '✗ 答錯了。') + ' ' + item.explain;
+
+  if(isCorrect) score++;
+  userAnswers[current] = idx;
+
+  document.getElementById('next-btn').classList.add('ready');
+}
+
+document.addEventListener('click', (e) => {
+  if(e.target && e.target.id === 'next-btn'){
+    if(current < QUESTIONS.length - 1){
+      current++;
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+  if(e.target && e.target.id === 'restart-btn'){
+    current = 0; score = 0; userAnswers = [];
+    resultArea.style.display = 'none';
+    quizArea.style.display = 'block';
+    progressWrap.style.display = 'flex';
+    renderQuestion();
+  }
+});
+
+function showResult(){
+  quizArea.style.display = 'none';
+  progressWrap.style.display = 'none';
+  resultArea.style.display = 'block';
+
+  const pct = Math.round(score / QUESTIONS.length * 100);
+  let msg = '';
+  if(pct === 100) msg = '滿分！對課程內容非常熟悉。';
+  else if(pct >= 80) msg = '表現優異，對課程內容掌握度高。';
+  else if(pct >= 60) msg = '基礎掌握尚可，建議再複習 DM 內容重點。';
+  else msg = '建議重新研讀 DM 內容後再次作答。';
+
+  let reviewHTML = '';
+  QUESTIONS.forEach((item, i) => {
+    const userIdx = userAnswers[i];
+    const wasCorrect = userIdx === item.answer;
+    reviewHTML += `
+      <div class="review-item">
+        <div class="rq">第 ${i+1} 題：${item.q}</div>
+        <div class="${wasCorrect ? 'ra-ok' : 'ra-no'}">
+          你的答案：${LETTERS[userIdx]}. ${item.options[userIdx]} ${wasCorrect ? '（正確）' : '（正確答案：' + LETTERS[item.answer] + '. ' + item.options[item.answer] + '）'}
+        </div>
+      </div>
+    `;
+  });
+
+  resultArea.innerHTML = `
+    <div class="card result-card">
+      <span class="q-number">測驗完成</span>
+      <div class="result-score">${score}<span> / ${QUESTIONS.length}</span></div>
+      <p class="result-msg">${msg}（正確率 ${pct}%）</p>
+      <div class="review-list">${reviewHTML}</div>
+      <button class="restart-btn" id="restart-btn">重新測驗</button>
+    </div>
+  `;
+}
+
+renderQuestion();
+</script>
+
+</body>
+</html>
